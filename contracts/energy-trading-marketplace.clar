@@ -57,31 +57,27 @@
     (> price u0))
 
 (define-private (update-producer-stats (producer principal) (amount uint))
-    (match (map-get? energy-producers producer)
-        producer-data
-            (map-set energy-producers
-                producer
-                {
-                    energy-available: (- (get energy-available producer-data) amount),
-                    total-energy-sold: (+ (get total-energy-sold producer-data) amount),
-                    reputation-score: (+ (get reputation-score producer-data) u1),
-                    active: (get active producer-data)
-                })
-        false
-            false))
+    (let ((producer-data (unwrap! (map-get? energy-producers producer) false)))
+        (map-set energy-producers
+            producer
+            {
+                energy-available: (- (get energy-available producer-data) amount),
+                total-energy-sold: (+ (get total-energy-sold producer-data) amount),
+                reputation-score: (+ (get reputation-score producer-data) u1),
+                active: (get active producer-data)
+            })
+        true))
 
 (define-private (update-consumer-stats (consumer principal) (amount uint))
-    (match (map-get? energy-consumers consumer)
-        consumer-data
-            (map-set energy-consumers
-                consumer
-                {
-                    energy-purchased: (+ (get energy-purchased consumer-data) amount),
-                    balance: (get balance consumer-data),
-                    reputation-score: (+ (get reputation-score consumer-data) u1)
-                })
-        false
-            false))
+    (let ((consumer-data (unwrap! (map-get? energy-consumers consumer) false)))
+        (map-set energy-consumers
+            consumer
+            {
+                energy-purchased: (+ (get energy-purchased consumer-data) amount),
+                balance: (get balance consumer-data),
+                reputation-score: (+ (get reputation-score consumer-data) u1)
+            })
+        true))
 
 ;; Public Functions
 (define-public (register-as-producer)

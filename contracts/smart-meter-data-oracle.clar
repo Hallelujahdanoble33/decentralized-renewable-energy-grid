@@ -48,24 +48,22 @@
          (<= reading max-reading)))
 
 (define-private (is-valid-timestamp (timestamp uint))
-    (< timestamp (to-uint (get-block-info? time u0))))
+    (> timestamp u0))
 
 (define-private (calculate-carbon-offset (energy-produced uint))
     ;; Assume 0.5 kg CO2 offset per kWh of renewable energy
     (* energy-produced u5))
 
 (define-private (update-meter-stats (meter principal) (reading uint) (timestamp uint))
-    (match (map-get? smart-meters meter)
-        meter-data
-            (map-set smart-meters
-                meter
-                (merge meter-data
-                    {
-                        last-reading: reading,
-                        last-timestamp: timestamp
-                    }))
-        false
-            false))
+    (let ((meter-data (unwrap! (map-get? smart-meters meter) false)))
+        (map-set smart-meters
+            meter
+            (merge meter-data
+                {
+                    last-reading: reading,
+                    last-timestamp: timestamp
+                }))
+        true))
 
 ;; Public Functions
 (define-public (register-smart-meter 
